@@ -1,0 +1,7 @@
+aws_region         = "us-east-1"
+project_name       = "fedramp-landing-zone"
+environment        = "dev"
+alert_email        = "your-email@example.com"
+enable_nat_gateway = false
+vpc_cidr           = "10.20.0.0/16"
+allowed_regions    = ["us-east-1", "us-east-2"]

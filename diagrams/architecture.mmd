@@ -1,0 +1,12 @@
+flowchart TD
+    GH[GitHub Actions] --> TF[Terraform]
+    TF --> AWS[AWS Account]
+    AWS --> VPC[VPC Public/Private Subnets]
+    AWS --> LOG[S3 Log Archive + KMS]
+    AWS --> CT[CloudTrail]
+    AWS --> CFG[AWS Config]
+    AWS --> GD[GuardDuty]
+    AWS --> SH[Security Hub]
+    AWS --> IAM[IAM Roles]
+    CT --> LOG
+    CFG --> LOG

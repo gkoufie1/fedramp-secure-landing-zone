@@ -1,0 +1,13 @@
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+!.auto.tfvars.example
+!terraform.tfvars.example
+.terraform.lock.hcl
+*.pem
+*.key
+.env
+.DS_Store
