@@ -31,12 +31,30 @@ For a portfolio lab, AdministratorAccess is easiest. For production, use least p
 - TFLint
 - Gitleaks
 
+## Remote state (one-time)
+
+Before deploying the `dev` environment, bootstrap the S3 bucket and DynamoDB
+table that hold Terraform state:
+
+```bash
+cd ~/fedramp-secure-landing-zone/terraform/bootstrap
+terraform init
+terraform apply
+terraform output
+```
+
+Copy `terraform/environments/dev/backend.hcl.example` to `backend.hcl` and
+fill in the `state_bucket_name` and `lock_table_name` values from the output
+above. `backend.hcl` is gitignored — it's account-specific and shouldn't be
+committed.
+
 ## Deployment path
 
 All Terraform commands are run from:
 
 ```bash
 cd ~/fedramp-secure-landing-zone/terraform/environments/dev
+terraform init -backend-config=backend.hcl
 ```
 
 ## File to edit before deployment

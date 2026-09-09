@@ -6,6 +6,8 @@ crash.*.log
 *.tfvars
 !.auto.tfvars.example
 !terraform.tfvars.example
+backend.hcl
+!backend.hcl.example
 .terraform.lock.hcl
 *.pem
 *.key

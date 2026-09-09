@@ -1,22 +1,79 @@
-data "aws_iam_policy_document" "cloudtrail_bucket_policy" {
+data "aws_iam_policy_document" "log_bucket_policy" {
   statement {
     sid = "AWSCloudTrailAclCheck"
-    principals { type = "Service" identifiers = ["cloudtrail.amazonaws.com"] }
+    principals {
+      type        = "Service"
+      identifiers = ["cloudtrail.amazonaws.com"]
+    }
     actions   = ["s3:GetBucketAcl"]
     resources = ["arn:aws:s3:::${var.log_bucket_name}"]
   }
   statement {
     sid = "AWSCloudTrailWrite"
-    principals { type = "Service" identifiers = ["cloudtrail.amazonaws.com"] }
+    principals {
+      type        = "Service"
+      identifiers = ["cloudtrail.amazonaws.com"]
+    }
     actions   = ["s3:PutObject"]
     resources = ["arn:aws:s3:::${var.log_bucket_name}/AWSLogs/${var.account_id}/*"]
-    condition { test = "StringEquals" variable = "s3:x-amz-acl" values = ["bucket-owner-full-control"] }
+    condition {
+      test     = "StringEquals"
+      variable = "s3:x-amz-acl"
+      values   = ["bucket-owner-full-control"]
+    }
+  }
+  statement {
+    sid = "AWSConfigBucketPermissionsCheck"
+    principals {
+      type        = "Service"
+      identifiers = ["config.amazonaws.com"]
+    }
+    actions   = ["s3:GetBucketAcl"]
+    resources = ["arn:aws:s3:::${var.log_bucket_name}"]
+  }
+  statement {
+    sid = "AWSConfigBucketExistenceCheck"
+    principals {
+      type        = "Service"
+      identifiers = ["config.amazonaws.com"]
+    }
+    actions   = ["s3:ListBucket"]
+    resources = ["arn:aws:s3:::${var.log_bucket_name}"]
+  }
+  statement {
+    sid = "AWSConfigBucketDelivery"
+    principals {
+      type        = "Service"
+      identifiers = ["config.amazonaws.com"]
+    }
+    actions   = ["s3:PutObject"]
+    resources = ["arn:aws:s3:::${var.log_bucket_name}/AWSLogs/${var.account_id}/Config/*"]
+    condition {
+      test     = "StringEquals"
+      variable = "s3:x-amz-acl"
+      values   = ["bucket-owner-full-control"]
+    }
+  }
+  statement {
+    sid    = "DenyInsecureTransport"
+    effect = "Deny"
+    principals {
+      type        = "AWS"
+      identifiers = ["*"]
+    }
+    actions   = ["s3:*"]
+    resources = ["arn:aws:s3:::${var.log_bucket_name}", "arn:aws:s3:::${var.log_bucket_name}/*"]
+    condition {
+      test     = "Bool"
+      variable = "aws:SecureTransport"
+      values   = ["false"]
+    }
   }
 }
 
-resource "aws_s3_bucket_policy" "cloudtrail" {
+resource "aws_s3_bucket_policy" "log_bucket" {
   bucket = var.log_bucket_name
-  policy = data.aws_iam_policy_document.cloudtrail_bucket_policy.json
+  policy = data.aws_iam_policy_document.log_bucket_policy.json
 }
 
 resource "aws_cloudtrail" "main" {
@@ -30,7 +87,7 @@ resource "aws_cloudtrail" "main" {
     read_write_type           = "All"
     include_management_events = true
   }
-  depends_on = [aws_s3_bucket_policy.cloudtrail]
+  depends_on = [aws_s3_bucket_policy.log_bucket]
 }
 
 resource "aws_guardduty_detector" "main" {

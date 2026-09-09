@@ -14,7 +14,7 @@ A GitHub portfolio project that builds a FedRAMP/NIST-aligned AWS secure landing
 - Security Hub with CIS AWS Foundations controls
 - IAM admin/operator/read-only roles
 - IAM password policy
-- SSM-only access pattern; no SSH required for workloads
+- Design goal: SSM-only access for any future compute, no SSH bastion (no compute layer is provisioned yet in this repo's Terraform)
 - KMS keys for encryption
 - Budget alerts
 - GitHub Actions DevSecOps pipeline
@@ -44,9 +44,17 @@ fedramp-secure-landing-zone/
 git clone <your-repo-url>
 cd fedramp-secure-landing-zone
 ./scripts/bootstrap-ubuntu.sh
-cd terraform/environments/dev
-cp terraform.tfvars.example terraform.tfvars
+
+# One-time: create the remote state bucket + lock table
+cd terraform/bootstrap
 terraform init
+terraform apply
+terraform output   # note state_bucket_name and lock_table_name
+
+cd ../environments/dev
+cp terraform.tfvars.example terraform.tfvars
+cp backend.hcl.example backend.hcl   # fill in the bucket/table from the outputs above
+terraform init -backend-config=backend.hcl
 terraform fmt -recursive
 terraform validate
 terraform plan

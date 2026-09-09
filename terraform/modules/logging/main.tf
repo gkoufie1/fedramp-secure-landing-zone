@@ -13,7 +13,7 @@ resource "aws_kms_alias" "logs" {
 
 resource "aws_s3_bucket" "logs" {
   bucket        = "${var.project_name}-${var.environment}-logs-${random_id.suffix.hex}"
-  force_destroy = true
+  force_destroy = var.force_destroy_log_bucket
 }
 
 resource "aws_s3_bucket_versioning" "logs" {
@@ -45,7 +45,13 @@ resource "aws_s3_bucket_lifecycle_configuration" "logs" {
     id     = "archive-old-logs"
     status = "Enabled"
     filter { prefix = "" }
-    transition { days = 90 storage_class = "STANDARD_IA" }
-    transition { days = 365 storage_class = "GLACIER" }
+    transition {
+      days          = 90
+      storage_class = "STANDARD_IA"
+    }
+    transition {
+      days          = 365
+      storage_class = "GLACIER"
+    }
   }
 }

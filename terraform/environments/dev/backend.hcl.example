@@ -1,0 +1,5 @@
+bucket         = "REPLACE_WITH_state_bucket_name_OUTPUT"
+key            = "dev/terraform.tfstate"
+region         = "us-east-1"
+dynamodb_table = "REPLACE_WITH_lock_table_name_OUTPUT"
+encrypt        = true

@@ -5,3 +5,7 @@ alert_email        = "your-email@example.com"
 enable_nat_gateway = false
 vpc_cidr           = "10.20.0.0/16"
 allowed_regions    = ["us-east-1", "us-east-2"]
+
+# Only set to true for a throwaway lab you intend to fully tear down.
+# Keeping this false stops `terraform destroy` from silently wiping audit logs.
+force_destroy_log_bucket = false

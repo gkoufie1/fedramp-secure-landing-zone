@@ -10,9 +10,10 @@ module "network" {
 }
 
 module "logging" {
-  source       = "../../modules/logging"
-  project_name = var.project_name
-  environment  = var.environment
+  source                   = "../../modules/logging"
+  project_name             = var.project_name
+  environment              = var.environment
+  force_destroy_log_bucket = var.force_destroy_log_bucket
 }
 
 module "iam" {
@@ -22,12 +23,12 @@ module "iam" {
 }
 
 module "security" {
-  source              = "../../modules/security"
-  project_name        = var.project_name
-  environment         = var.environment
-  log_bucket_name     = module.logging.log_bucket_name
-  cloudtrail_kms_key  = module.logging.kms_key_arn
-  account_id          = data.aws_caller_identity.current.account_id
+  source             = "../../modules/security"
+  project_name       = var.project_name
+  environment        = var.environment
+  log_bucket_name    = module.logging.log_bucket_name
+  cloudtrail_kms_key = module.logging.kms_key_arn
+  account_id         = data.aws_caller_identity.current.account_id
 }
 
 module "config" {

@@ -9,7 +9,14 @@
         "s3:PutBucketAcl",
         "s3:PutBucketPolicy"
       ],
-      "Resource": "*"
+      "Resource": "*",
+      "Condition": {
+        "StringNotLike": {
+          "aws:PrincipalArn": [
+            "arn:aws:iam::*:role/REPLACE_WITH_YOUR_TERRAFORM_DEPLOYMENT_ROLE"
+          ]
+        }
+      }
     }
   ]
 }
